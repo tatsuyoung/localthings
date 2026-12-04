@@ -5,7 +5,7 @@ from decouple import config
 import dj_database_url
 
 
-ENV = config("ENV", default="local")
+ENV = config("ENV", default="local").upper()
 
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -21,9 +21,16 @@ DEBUG = config('DEBUG', cast=bool)
 
 #ALLOWED_HOSTS = ['localthings.herokuapp.com']
 if ENV == "PRODUCTION":
-    ALLOWED_HOSTS = ['localthings.herokuapp.com']
+    ALLOWED_HOSTS = [
+        "localthings.herokuapp.com",
+    ]
+elif ENV == "LOCAL":
+    ALLOWED_HOSTS = [
+        "127.0.0.1",
+        "localhost",
+    ]
 else:
-    ALLOWED_HOSTS = ['*']
+    raise ValueError(f"Invalid ENV: {ENV}")
 
 #CRISPY_TEMPLATE_PACK = 'bootstrap3'
 
@@ -231,20 +238,14 @@ if ENV == "PRODUCTION":
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_SSL_REDIRECT   = True
     SESSION_COOKIE_SECURE = True
-    #CSRF_COOKIE_HTTPONLY  = True
     CSRF_COOKIE_SECURE    = True
 
 
 # security.W006
 SECURE_CONTENT_TYPE_NOSNIFF = True
 
-# security.W007
-SECURE_BROWSER_XSS_FILTER = True
-
-
 # security.W019
 X_FRAME_OPTIONS = 'DENY'
-
 
 # social login
 SESSION_COOKIE_SAMESITE = "Lax"
