@@ -117,12 +117,6 @@ python manage.py runserver
 📷 ※UIイメージ。実際のアプリは [Herokuデモ](https://localthings.herokuapp.com/) から確認できます。
 ---
 
-⚠️ **注意事項（Heroku/Ecoプラン向け）**
-
-現在、アプリは Heroku の Eco・Basic プランで動作しています。  
-[HEROKU](https://jp.heroku.com/pricing)
----
-
 ### 🌍 For Developers
 
 あなたの地域版SNSを作りませんか？
@@ -167,7 +161,6 @@ Starするだけでも応援になります 🙏<br>
 ### [X](https://x.com/tatsuyoung55)
 
 ---
-
 <div align="center">
 
 ## 💖 Support Local Things
