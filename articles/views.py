@@ -9,6 +9,7 @@ from django.core.paginator import EmptyPage
 from django.db.models import Subquery
 from django.db.models import OuterRef, Exists
 from django.db.models import Q, Count
+from django.db.models import Count, Prefetch
 
 from django.http import HttpResponse, HttpResponseForbidden, JsonResponse
 from django.http import HttpResponseServerError
@@ -133,55 +134,79 @@ def article_search(request):
 
 def article_list(request):
     users               = Profile.objects.all().order_by('?')[:4]
-    articles_list       = Article.objects.all().order_by('-date')
-    order_like_articles = articles_list.annotate(like_count=Count('like')).order_by('?')[:5]
+    articles_list = Article.objects.select_related(
+        'author',
+        'author__profile',
+    ).prefetch_related(
+        'images',
+        'like',
+        'book_mark',
+        Prefetch(
+            'comments',
+            queryset=Comment.objects.order_by('created_date'),
+            to_attr='prefetched_comments',
+        ),
+    ).order_by('-date')
+    order_like_articles = Article.objects.annotate(
+        like_count=Count('like')
+    ).order_by('?')[:5]
     page_number         = request.GET.get("page", 1)
 
     paginator = Paginator(articles_list, 10)
     page_obj  = paginator.get_page(page_number)
 
 
-    # ✅ 日付表示を整形して付加
+    # ✅ 日付表示
     now = timezone.now()
+
     for article in page_obj:
         article.display_date = format_custom_date_style(article.date, now)
 
-        if request.user.is_authenticated:
-            following_user_ids = set(request.user.following_users.values_list('id', flat=True))
-            for article in page_obj:
-                article.is_following = article.author.id in following_user_ids
-        else:
-            for article in page_obj:
-                article.is_following = False  # 未ログインなら全部False
-    # ✅ 各 author の followers / following 数を dict に格納
+    # フォロー中ユーザーのIDを一度だけ取得
+    following_user_ids = set()
+
+    if request.user.is_authenticated:
+        following_user_ids = set(
+            request.user.following_users.values_list(
+                'user_id', flat=True
+            )
+        )
+
+    # 各記事のフォロー状態
+    for article in page_obj:
+        article.is_following = article.author_id in following_user_ids
+
+    # 投稿者のフォロワー数・フォロー数をまとめて取得
+    author_ids = {article.author_id for article in page_obj}
+
     followers_count = {}
     following_count = {}
 
     if request.user.is_authenticated:
-        for article in page_obj:
-            followers_count[article.author.username]  = article.author.profile.followers.count()
-            following_count[article.author.username]  = article.author.following_users.count()
+        profiles = Profile.objects.filter(
+            user_id__in=author_ids
+        ).select_related(
+            'user'
+        ).annotate(
+            followers_total=Count('followers', distinct=True),
+            following_total=Count('user__following_users', distinct=True),
+        )
 
-    # follow
-    is_following_set = set()
-    if request.user.is_authenticated:
+        for profile in profiles:
+            username = profile.user.username
+            followers_count[username] = profile.followers_total
+            following_count[username] = profile.following_total
+
         is_following_set = set(request.user.following_users.all())
+    else:
+        is_following_set = set()
 
-    # ✅ 各 author の記事数を取得 → {user_id: 投稿数} の dict に
-    author_ids = [article.author.id for article in page_obj]
-    author_article_counts = Article.objects.filter(author__id__in=author_ids) \
-                                        .values('author') \
-                                        .annotate(count=Count('id'))
-
-    author_count_dict = {item['author']: item['count'] for item in author_article_counts}
-
-    # ✅ Stories（自分 + フォロー中のユーザーのStoryのみ）
+    # Stories
     story_users    = []
     read_stories   = []
     unread_stories = []
 
     if request.user.is_authenticated:
-        now = timezone.now()
 
         # 自分のストーリー（有効期限内）
         own_story = Story.objects.filter(
@@ -190,19 +215,16 @@ def article_list(request):
         ).order_by('-created_at').first()
 
         if own_story:
-            own_story.is_read = False  # 自分のストーリーは未読扱い
+            own_story.is_read = False
             unread_stories.append(own_story)
-
-        # フォロー中のユーザーのID
-        following_user_ids = Profile.objects.filter(
-            followers=request.user
-        ).values_list('user__id', flat=True)
 
         # フォロー中のユーザーの有効なストーリー
         other_stories_qs = Story.objects.filter(
             user__id__in=following_user_ids,
             expires_at__gt=now
-        ).select_related('user').prefetch_related('reads').order_by('user_id', '-created_at')
+        ).select_related('user').order_by(
+            'user_id', '-created_at'
+        )
 
         # ✅ 自分が読んだストーリーのIDをまとめて取得
         read_story_ids = set(
@@ -227,29 +249,34 @@ def article_list(request):
         story_users = unread_stories + read_stories
     
 
-    # ✅ 各記事に全コメントと1つのフォームを付加
-    now = timezone.now()
+    # ✅ 各記事に全コメントと1つのフォームを付
     article_comment_data = {}
+
     for article in page_obj:
-        all_comments = Comment.objects.filter(post=article).order_by('created_date')
-        # 各コメントに display_date を追加
+        all_comments = article.prefetched_comments
+
         for comment in all_comments:
-            comment.display_date = format_custom_date_style(comment.created_date, now)
-            
+            comment.display_date = format_custom_date_style(
+                comment.created_date, now
+            )
+
         article_comment_data[article.id] = {
             'comments': all_comments,
-            'form'    : forms.CommentForm(),
+            'form': forms.CommentForm(),
         }
+
+    # 投稿者ごとの記事数
+    author_count_dict = {
+        item['author']: item['count']
+        for item in Article.objects.filter(
+            author_id__in=author_ids
+        ).values('author').annotate(count=Count('id'))
+    }
     context = {
         'articles'            : page_obj,
         'article_comment_data': article_comment_data,
-        'author_count_dict'   : {
-            item['author']: item['count']
-            for item in Article.objects.filter(author__in=[a.author for a in page_obj])
-                .values('author')
-                .annotate(count=Count('id'))
-        },
-        'view_name': 'list',
+        'author_count_dict'   : author_count_dict,
+        'view_name'           : 'list',
     }
 
     # ✅ Ajaxの場合はJSONで返す
@@ -288,8 +315,6 @@ def article_detail(request, pk):
     context['view_name']    = 'detail'
 
     return render(request, 'articles/article_detail_new.html', context)
-
-
 
 @login_required(login_url="/accounts/login/")
 def article_create(request, num_images=5):
