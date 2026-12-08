@@ -138,48 +138,96 @@ def Delete_user(self):
 
 @login_required
 def user_is_following(request, username):
-    target_user   = get_object_or_404(User, username=username)
-    following_qs  = target_user.following_users.all().order_by('id')
+    target_user = get_object_or_404(User, username=username)
 
-    paginator     = Paginator(following_qs, 20)
-    page          = request.GET.get('page')
+    following_qs = target_user.following_users.all().select_related(
+        'user',
+        'user__profile',
+    ).order_by('id')
+
+    paginator = Paginator(following_qs, 20)
+    page = request.GET.get('page')
     following_page = paginator.get_page(page)
 
-    # ✅ ログインユーザーがフォローしている人
-    is_following_set = set()
-    if request.user.is_authenticated:
-        is_following_set = set(request.user.following_users.all())
+    # ログインユーザーがフォローしているユーザーID
+    current_following_user_ids = set(
+        request.user.following_users.values_list('user_id', flat=True)
+    )
+
+    # 表示中のユーザーID
+    target_user_ids = [
+        profile.user_id for profile in following_page
+    ]
+
+    # 表示中のユーザーのうち、ログインユーザーをフォローしているユーザーID
+    target_follows_current_user_ids = set(
+        Profile.objects.filter(
+            user_id__in=target_user_ids,
+            followers=request.user,
+        ).values_list('user_id', flat=True)
+    )
+
+    # 各行にフォロー状態を付与
+    for profile in following_page:
+        profile.is_following = (
+            profile.user_id in current_following_user_ids
+        )
+        profile.is_followed_by = (
+            profile.user_id in target_follows_current_user_ids
+        )
 
     context = {
-        'user'             : target_user,
-        'following_page'   : following_page,
-        'is_following_set' : is_following_set,
+        'user': target_user,
+        'following_page': following_page,
     }
+
     return render(request, 'accounts/is_following.html', context)
 
 
 @login_required
 def user_followers(request, username):
-    # 対象ユーザー（見られている人）を取得
     target_user = get_object_or_404(User, username=username)
 
-    # followers: このユーザーをフォローしている User の一覧（ManyToMany）
-    follower_users = target_user.profile.followers.all().order_by('id')
+    follower_users = target_user.profile.followers.all().select_related(
+        'profile'
+    ).order_by('id')
 
     paginator = Paginator(follower_users, 20)
-    page      = request.GET.get('page')
+    page = request.GET.get('page')
     followers = paginator.get_page(page)
 
-    # ✅ フォロー中のユーザーセット（自分がフォローしている人）
-    is_following_set = set()
-    if request.user.is_authenticated:
-        is_following_set = set(request.user.following_users.all())
+    # ログインユーザーがフォローしているユーザーID
+    current_following_user_ids = set(
+        request.user.following_users.values_list('user_id', flat=True)
+    )
+
+    # 表示中のフォロワーのユーザーID
+    target_user_ids = [
+        follower.id for follower in followers
+    ]
+
+    # 表示中のフォロワーのうち、ログインユーザーをフォローしているユーザーID
+    target_follows_current_user_ids = set(
+        Profile.objects.filter(
+            user_id__in=target_user_ids,
+            followers=request.user,
+        ).values_list('user_id', flat=True)
+    )
+
+    # 各行にフォロー状態を付与
+    for follower in followers:
+        follower.is_following = (
+            follower.id in current_following_user_ids
+        )
+        follower.is_followed_by = (
+            follower.id in target_follows_current_user_ids
+        )
 
     context = {
-        'user'            : target_user,
-        'followers'       : followers,
-        'is_following_set': is_following_set,
+        'user': target_user,
+        'followers': followers,
     }
+
     return render(request, 'accounts/followers.html', context)
 
 

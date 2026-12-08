@@ -16,9 +16,9 @@
             <div class="user-info-follow-following">
                 <div class="user-top-row">
                     <p class="user-name">{{ follower.username }}</p>
-                    {% include "accounts/snippet/follow_form.html" with target_user=follower %}
+                    {% include "accounts/snippet/follow_form.html" with target_user=follower is_following=follower.is_following %}
                 </div>
-                {% mutual_follow_status request.user follower as follow_status %}
+                {% mutual_follow_status follower.is_following follower.is_followed_by as follow_status %}
                 {% if follow_status %}
                     <p class="followed-note">{{ follow_status }}</p>
                 {% endif %}

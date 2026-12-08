@@ -257,11 +257,9 @@
                                     </a>
                                 </div>
                                 <div class="favorite-thumb">
-                                    {% if favorite.images.all %}
-                                        {% with first_image=favorite.images.all.first %}
-                                            {% if first_image %}
-                                                <img src="{{ first_image.image.url }}" loading="lazy" alt="{{ favorite.title }}"/>
-                                            {% endif %}
+                                    {% if favorite.prefetched_images %}
+                                        {% with first_image=favorite.prefetched_images.0 %}
+                                            <img src="{{ first_image.image.url }}" loading="lazy" alt="{{ favorite.title }}"/>
                                         {% endwith %}
                                     {% else %}
                                         <img src="/media/No-image.png" loading="lazy" alt="No image"/>

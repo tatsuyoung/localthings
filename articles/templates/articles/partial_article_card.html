@@ -104,10 +104,9 @@
                                 <i class="far fa-comment"></i>
                             </button>
                         </div>
-
                         <div class="articles-sum">
-                            {% if article.comments.count %}
-                                <span>{{ article.comments.count }}</span>
+                            {% if article.prefetched_comments %}
+                                <span>{{ article.prefetched_comments|length }}</span>
                             {% endif %}
                         </div>
                     </div>
