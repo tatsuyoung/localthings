@@ -138,18 +138,21 @@ def article_list(request):
         'author',
         'author__profile',
     ).prefetch_related(
-        'images',
-        'like',
+        'images', 
+        'like', 
         'book_mark',
         Prefetch(
             'comments',
             queryset=Comment.objects.order_by('created_date'),
-            to_attr='prefetched_comments',
-        ),
-    ).order_by('-date')
-    order_like_articles = Article.objects.annotate(
-        like_count=Count('like')
-    ).order_by('?')[:5]
+             to_attr='prefetched_comments'), 
+             ).order_by('-date') 
+    order_like_articles = Article.objects.select_related(
+        'category'
+        ).prefetch_related(
+            Prefetch(
+                'images',
+                to_attr='prefetched_images',
+                )).order_by('?')[:5]
     page_number         = request.GET.get("page", 1)
 
     paginator = Paginator(articles_list, 10)
