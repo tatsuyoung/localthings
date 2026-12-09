@@ -20,6 +20,7 @@ from django.template.loader import get_template
 from django.urls import reverse_lazy
 from django.views.generic import DetailView
 from django.views.generic.base import View
+from django.views.decorators.http import require_POST
 
 from accounts.models import Profile
 from articles.models import Article
@@ -131,8 +132,13 @@ def Contact(request):
     return render(request, 'accounts/contact.html', {'form': Contact_Form})
 
 
-def Delete_user(self):
-    self.user.delete()
+@login_required
+@require_POST
+def delete_user(request):
+    user = request.user
+    logout(request)
+    user.delete()
+
     return redirect('articles:list')
 
 

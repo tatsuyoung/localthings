@@ -163,7 +163,3 @@ class Profile(models.Model):
             self.bg.save(filename, File(output), save=False)
         except Exception as e:
             logger.error("set_bg error: {e}")
-
-    def delete(self, using=None, keep_parents=False, *args, **kwargs):
-        self.user.delete()
-        return super().delete(*args, **kwargs)
