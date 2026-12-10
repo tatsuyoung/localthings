@@ -47,7 +47,6 @@ INSTALLED_APPS = [
     'django.contrib.sitemaps',
     'accounts.apps.AccountsConfig',
     'articles',
-    'django_cleanup',
     'widget_tweaks',
     'storages',
     'notifications',
@@ -58,6 +57,10 @@ if DEBUG:
     INSTALLED_APPS += [
         'debug_toolbar',
     ]
+
+INSTALLED_APPS += [
+    'django_cleanup',
+]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',

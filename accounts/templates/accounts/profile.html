@@ -121,12 +121,13 @@
                 </div>
                 <div class="form-footer">
                     <p><a href="{% url 'home' %}">Home</a></p>
-                    <a href="{% url 'accounts:unsubscribe' %}">
+                    <form action="{% url 'accounts:unsubscribe' %}" method="POST">
+                        {% csrf_token %}
                         <button class="profile-account-delete" type="submit"
                             onclick="return confirm('本当に {{ user.username }} さんのアカウントを削除しますか？すべてのデータが消去され、元に戻せません。');">
                             <i class="fas fa-door-open"></i>
                         </button>
-                    </a>
+                    </form>
                 </div>
             </div>
         </div>
