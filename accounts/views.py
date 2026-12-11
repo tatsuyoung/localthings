@@ -10,7 +10,7 @@ from django.contrib.auth.views import (
     PasswordResetCompleteView)
 from django.core.mail import EmailMessage
 from django.core.paginator import Paginator
-from django.db.models import Count
+
 from django.http import Http404
 from django.http import JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
@@ -23,10 +23,15 @@ from django.views.generic.base import View
 from django.views.decorators.http import require_POST
 
 from accounts.models import Profile
-from articles.models import Article
+
 from .forms import UserCreationForms, ContactForm, UserUpdateForm, ProfileUpdateForm
 from django.utils import timezone 
 from django.contrib.auth import get_user_model
+
+from django.db.models import Count, Exists, OuterRef, Prefetch
+from articles.forms import CommentForm
+from articles.models import Article, Comment
+
 
 
 def signup_view(request):
@@ -309,7 +314,6 @@ class UserFollowingFeedView(View):
             return f"{delta.days}日前" if delta.days > 0 else "今日"
         else:
             return date.strftime("%-m月%-d日")  # Linux/Mac
-
     def get(self, request, *args, **kwargs):
         if not request.user.is_authenticated:
             return render(request, 'articles/article_list_new.html', {})
@@ -319,28 +323,72 @@ class UserFollowingFeedView(View):
 
         post_articles       = Article.objects.all()
         order_like_articles = post_articles.annotate(like_count=Count('like')).order_by('-like_count')[:5]
-        count               = user.article_set.count()
 
-        # ✅ フォロー中ユーザーのID取得
-        is_following_user_ids = list(user.following_users.values_list('user__id', flat=True))
-        following_users       = set(is_following_user_ids)
+        followed_user_ids = set(
+            user.following_users.values_list("user__id", flat=True)
+        )
 
-        # ✅ 記事取得 & カスタム属性追加
-        qs  = list(Article.objects.filter(author__id__in=following_users).order_by('-date'))
+        liked_by_me = Article.like.through.objects.filter(
+            article_id=OuterRef("pk"),
+            user_id=request.user.pk,
+        )
+        bookmarked_by_me = Article.book_mark.through.objects.filter(
+            article_id=OuterRef("pk"),
+            user_id=request.user.pk,
+        )
+
+        articles_qs = (
+            Article.objects
+            .filter(author_id__in=followed_user_ids)
+            .select_related("author", "author__profile")
+            .annotate(
+                is_liked=Exists(liked_by_me),
+                is_bookmarked=Exists(bookmarked_by_me),
+                # LIKEとCommentのJOINが重なっても件数を水増ししないようdistinctを付ける
+                like_count=Count("like", distinct=True),
+                comment_count=Count("comments", distinct=True),
+            )
+            .prefetch_related(
+                "images",
+                Prefetch(
+                    "comments",
+                    queryset=(
+                        Comment.objects
+                        .select_related("author", "author__profile")
+                        .order_by("created_date")
+                    ),
+                    to_attr="feed_comments",
+                ),
+            )
+            .order_by("-date")
+        )
+
+        paginator = Paginator(articles_qs, 10)
+        articles = paginator.get_page(request.GET.get("page"))
+
         now = timezone.now()
-        for article in qs:
-            article.display_date = self.format_custom_date_style(article.date, now)
-            article.is_following = article.author.id in following_users
+        article_comment_data = {}
 
-        # ✅ paginator処理
-        paginator = Paginator(qs, 10)
-        page      = request.GET.get('page')
-        articles  = paginator.get_page(page)
+        for article in articles:
+            article.display_date = self.format_custom_date_style(article.date, now)
+
+            for comment in article.feed_comments:
+                comment.display_date = self.format_custom_date_style(
+                    comment.created_date, now
+                )
+
+            article_comment_data[article.pk] = {
+                "comments": article.feed_comments,
+                "form": CommentForm(),
+            }
 
         context = {
-            'articles'           : articles,
-            'count'              : count,
+            # 既存の値
+            'articles': articles,
+            'count': user.article_set.count(),
             'order_like_articles': order_like_articles,
-            'users'              : Profile.objects.all().order_by('?')[:4],
+            'users': Profile.objects.all().order_by('?')[:4],
+            'article_comment_data': article_comment_data,
+            'view_name': 'list',
         }
-        return render(request, 'accounts/user_new_following.html', context)
+        return render(request, "accounts/user_new_following.html", context)
