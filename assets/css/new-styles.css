@@ -1329,7 +1329,7 @@ li.logo {
     margin-left: 2px;
 }
 .meta-username {
-    font-size: 14px;
+    font-size: 12px;
     font-weight: bold;
     color: #555;
 }
@@ -1890,8 +1890,9 @@ li.logo {
 /* Bookmark*/
 .bookmark-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 300px));
+  justify-content: center;
+  gap: 1rem;
   padding: 1rem;
 }
 
