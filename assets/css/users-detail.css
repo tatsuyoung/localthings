@@ -1984,7 +1984,15 @@ ul{
     color: #f3f3f3; 
     margin: 2px 0;
     }
+    .following-feed-wrapper p {
+    font-size: 14px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+    color: #262626;
+    margin: 2px 0;
+    }
 }
+
 /* スマホ対応 */
 @media (max-width: 600px) {
   .user-comment-text-box,
@@ -2045,6 +2053,7 @@ ul{
     height: 40px;
   }
 }
+
 
 /* ipad 横 */
 /* iPadサイズではラベルを非表示に */
