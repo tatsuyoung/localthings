@@ -42,7 +42,7 @@ from django.http import Http404
 from stories.models import Story, StoryRead
 from collections import OrderedDict
 
-
+from notifications.models import Notification
 
 
 # Articles
