@@ -25,10 +25,14 @@ if ENV == "PRODUCTION":
         "localthings.herokuapp.com",
     ]
 elif ENV == "LOCAL":
+    # Mac local network IP for iPhone Safari testing
+    # python manage.py runserver 0.0.0.0:8000 #Mac自身＋同じLAN内の端末
     ALLOWED_HOSTS = [
         "127.0.0.1",
         "localhost",
+        *config("LOCAL_ALLOWED_HOSTS", default="").split(","),
     ]
+
 else:
     raise ValueError(f"Invalid ENV: {ENV}")
 
@@ -254,6 +258,9 @@ if ENV == "PRODUCTION":
     SECURE_SSL_REDIRECT   = True
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE    = True
+elif ENV == "LOCAL":
+    SECURE_SSL_REDIRECT = False
+    SECURE_HSTS_SECONDS = 0
 
 
 # security.W006
