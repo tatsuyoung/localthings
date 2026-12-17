@@ -1,7 +1,6 @@
 # utils.py
 import os
 import subprocess
-from moviepy.editor import VideoFileClip
 from django.conf import settings
 
 
