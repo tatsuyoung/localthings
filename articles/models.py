@@ -2,6 +2,7 @@ import os
 import re
 
 from django.db import models
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.urls import reverse
 from django.utils import timezone
@@ -90,7 +91,9 @@ class ArticleImage(models.Model):
     def __str__(self):
         return f"{self.article.title} - {self.id}"
     # 画像処理はここに移動
-    def save(self, num_image=5, *args, **kwargs):
+    def save(self, *args, **kwargs):
+        num_image = settings.ARTICLE_MAX_IMAGES
+
         if self.article.images.count() >= num_image and not self.pk:
             raise ValueError(f"画像は最大{num_image}枚までしか追加できません。")
         self.process_image()

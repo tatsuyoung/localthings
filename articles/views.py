@@ -1,4 +1,5 @@
 import json
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
 
@@ -320,7 +321,8 @@ def article_detail(request, pk):
     return render(request, 'articles/article_detail_new.html', context)
 
 @login_required(login_url="/accounts/login/")
-def article_create(request, num_images=5):
+def article_create(request):
+    num_images = settings.ARTICLE_MAX_IMAGES
     try:
         if request.method == 'POST':
             logger.info(f"POST : {request.POST}")
@@ -343,11 +345,17 @@ def article_create(request, num_images=5):
                 return redirect('articles:list')
             else:
                 logger.error(f"Form errors: {form.errors}")
-                return render(request, 'articles/article_create.html', {'form': form})
+                return render(request, 'articles/article_create.html', {
+                    'form': form,
+                    'max_images': num_images
+                })
 
         else:
             form = forms.CreateArticle()
-            return render(request, 'articles/article_create.html', {'form': form})
+            return render(request, 'articles/article_create.html', {
+                'form': form,
+                'max_images': num_images,
+            })
 
     except Exception as e:
         logger.exception("Error during article_create")
