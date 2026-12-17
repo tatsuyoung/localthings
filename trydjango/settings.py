@@ -249,6 +249,9 @@ DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'
 STORY_EXPIRE_HOURS = 12
 MAX_VIDEO_DURATION = 10  # 最大動画長さ（秒）
 
+# Articles images limit
+ARTICLE_MAX_IMAGES = 5
+
 # Security
 
 if ENV == "PRODUCTION":
