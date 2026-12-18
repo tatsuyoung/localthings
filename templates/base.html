@@ -14,7 +14,10 @@
 
         gtag('config', 'G-Y2ESMP64HC');
         </script>
-        <meta charset="UTF-8" />
+        <meta charset="UTF-8">
+        {% if DEBUG_MODE %}
+            <meta name="robots" content="noindex, nofollow">
+        {% endif %}
         <meta http-equiv="X-UA-Compatible" content="IE=edge" />
         <!-- pinch in out -->
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=10.0, user-scalable=yes">

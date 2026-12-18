@@ -82,6 +82,7 @@ if DEBUG:
 
 INTERNAL_IPS = [
     '127.0.0.1',
+    "localhost",
 ]
 
 ROOT_URLCONF = 'trydjango.urls'
@@ -93,7 +94,6 @@ TEMPLATES = [
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
-                'django.template.context_processors.debug',
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
@@ -101,6 +101,8 @@ TEMPLATES = [
                 'social_django.context_processors.login_redirect',
                 # Copyright year
                 'trydjango.context_processors.copyright_year',
+                # Debug mode
+                'trydjango.context_processors.debug_mode',
             ],
         },
     },

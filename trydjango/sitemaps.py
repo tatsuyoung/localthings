@@ -3,12 +3,18 @@ from django.urls import reverse
 from articles.models import Article
 
 
+
+from django.contrib.sitemaps import Sitemap
+from django.urls import reverse
+from articles.models import Article
+
+
 class ArticleSitemap(Sitemap):
-    changfreq = "never"
-    priotity = 0.5
+    changefreq = "never"
+    priority = 0.5
 
     def items(self):
-        return Article.objects.all()
+        return Article.objects.all().order_by('pk')
 
     def location(self, obj):
         return reverse('articles:detail', args=[obj.pk])
@@ -22,10 +28,11 @@ class StaticSitemap(Sitemap):
     priority = 0.5
 
     def items(self):
-        return ['home',
-                'about',
-                'privacy-policy'
-                ]
+        return [
+            'home',
+            'about',
+            'privacy-policy',
+        ]
 
     def location(self, item):
         return reverse(item)

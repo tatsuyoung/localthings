@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /admin/
+
+Sitemap: https://localthings.herokuapp.com/sitemap.xml/
