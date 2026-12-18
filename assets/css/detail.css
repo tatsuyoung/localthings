@@ -1605,17 +1605,21 @@ li.logo {
 
 
 /* mobile nav */
-
-.mobile-nav
-{
-    position: fixed ;
+.mobile-nav {
+    position: fixed;
     bottom: 0;
+    left: 0;
     width: 100%;
-    height: 55px;
+
+    height: calc(55px + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    box-sizing: border-box;
+
     box-shadow: 0 0 3px rgba(0, 0, 0, 0.2);
     background: #fff;
-    display: flex ;
-    overflow-x: auto ;
+    display: flex;
+    overflow-x: auto;
+    z-index: 999;
 }
 
 .mobile-nav-link
