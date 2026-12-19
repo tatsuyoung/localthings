@@ -321,39 +321,6 @@ body.dark-mode .mobile-nav-wrapper {
     box-shadow: 0 0 3px rgba(255, 255, 255, 0.05);
 }
 
-/* スクロールイベント */
-.mobile-nav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: #fff;
-  transition: all 0.3s ease;
-  z-index: 100;
-}
-
-/* 完全に非表示 */
-.mobile-nav.nav-hidden {
-  transform: translateY(100%);
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* 半透明（下スクロール中） */
-.mobile-nav.scrolled-down {
-  opacity: 0.5;
-  transform: translateY(0);
-  pointer-events: auto;
-}
-
-/* 表示（上スクロール中） */
-.mobile-nav.scrolled-up {
-  opacity: 1;
-  transform: translateY(0);
-  pointer-events: auto;
-}
-
-
 /* オプション：アイコンカラー調整 */
 body.dark-mode .mobile-profile-container i,
 body.dark-mode .fas.fa-search {
@@ -2588,17 +2555,21 @@ color: #333;
 
 
 /* mobile nav */
-.mobile-nav
-{
-    position: fixed ;
+.mobile-nav {
+    position: fixed;
     bottom: 0;
+    left: 0;
     width: 100%;
-    height: 55px;
-    z-index: 10;
+
+    height: calc(55px + env(safe-area-inset-bottom) + 8px);
+    padding-bottom: calc(env(safe-area-inset-bottom) + 8px);
+    box-sizing: border-box;
+
     box-shadow: 0 0 3px rgba(0, 0, 0, 0.2);
     background: #fff;
-    display: flex ;
-    overflow-x: auto ;
+    display: flex;
+    overflow-x: auto;
+    z-index: 999;
 }
 
 .mobile-nav-link
@@ -2648,8 +2619,9 @@ color: #333;
 }
 /* hiden */
 .mobile-nav.nav-hidden {
-  opacity: 0;
-  pointer-events: none;
+    transform: translateY(100%);
+    opacity: 0;
+    pointer-events: none;
 }
 
 /* mobile create */
