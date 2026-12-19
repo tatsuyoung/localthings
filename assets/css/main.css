@@ -2628,19 +2628,21 @@ color: #333;
 
 .mobile-create-circle
 {
-    position:           fixed;
-    width:               60px;
-    height:              60px;
+    position: fixed;
+    width: 60px;
+    height: 60px;
     background-color: var(--main-color);
-    border-radius:        50%;
-    bottom:              68px;
-    right:               10px;
-    z-index:               11;
-    border:                 0;
-    padding:                0;
-    cursor:           pointer;
-    transition:transform   .4s;
-    outline:             none;
+    border-radius: 50%;
+
+    bottom: calc(70px + env(safe-area-inset-bottom));
+    right: 10px;
+
+    z-index: 11;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    transition: transform .4s;
+    outline: none;
     box-shadow: 0 2.8px 2.2px rgba(0,0,0,.02),
     0 6.7px 5.3px rgba(0,0,0,.028),
     0 12.5px 10px rgba(0,0,0,.035),
