@@ -3771,6 +3771,12 @@ ul{
     opacity: 0;
     pointer-events: none;
 }
+/* base.html: ナビを画面下に隠さない */
+.base-page .mobile-nav.nav-hidden {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+}
 
 .number{
     background:  #00acee;

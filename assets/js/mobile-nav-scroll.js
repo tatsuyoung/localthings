@@ -11,10 +11,10 @@ document.addEventListener("DOMContentLoaded", function () {
       window.scrollY || document.documentElement.scrollTop
     );
 
-    // ページ最上部では非表示
+    // ページ最上部ではナビを通常表示にする
     if (scrollTop <= 0) {
-      nav.classList.remove("scrolled-up", "scrolled-down");
-      nav.classList.add("nav-hidden");
+      nav.classList.remove("scrolled-down", "nav-hidden");
+      nav.classList.add("scrolled-up");
       lastScrollTop = 0;
       return;
     }
