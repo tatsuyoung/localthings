@@ -1,30 +1,37 @@
 document.addEventListener("DOMContentLoaded", function () {
   const nav = document.querySelector(".mobile-nav");
-  let lastScrollTop = 0;
+
+  if (!nav) return;
+
+  let lastScrollTop = window.scrollY || document.documentElement.scrollTop;
 
   window.addEventListener("scroll", function () {
-    let scrollTop = window.scrollY || document.documentElement.scrollTop;
+    const scrollTop = Math.max(
+      0,
+      window.scrollY || document.documentElement.scrollTop
+    );
 
-    // スクロールが一番上に戻ったときは非表示
-    if (scrollTop === 0) {
+    // ページ最上部では非表示
+    if (scrollTop <= 0) {
       nav.classList.remove("scrolled-up", "scrolled-down");
       nav.classList.add("nav-hidden");
+      lastScrollTop = 0;
       return;
     }
 
-    // それ以外ならスクロール方向に応じてクラスを切り替え
+    // 最上部以外では表示状態に戻す
     nav.classList.remove("nav-hidden");
 
     if (scrollTop > lastScrollTop) {
       // 下スクロール → 半透明
       nav.classList.remove("scrolled-up");
       nav.classList.add("scrolled-down");
-    } else {
-      // 上スクロール → 元に戻す
+    } else if (scrollTop < lastScrollTop) {
+      // 上スクロール → 通常表示
       nav.classList.remove("scrolled-down");
       nav.classList.add("scrolled-up");
     }
 
-    lastScrollTop = scrollTop <= 0 ? 0 : scrollTop;
-  });
+    lastScrollTop = scrollTop;
+  }, { passive: true });
 });

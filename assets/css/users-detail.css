@@ -1803,6 +1803,12 @@ li.logo {
     opacity: 0;
     pointer-events: none;
 }
+/* user_new_following: ナビを画面下に隠さない */
+.user-following-page .mobile-nav.nav-hidden {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+}
 
 
 /* pagination */
