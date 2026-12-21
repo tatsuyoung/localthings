@@ -2619,7 +2619,7 @@ color: #333;
 }
 /* hiden */
 .mobile-nav.nav-hidden {
-    transform: translateY(100%);
+    /* transform: translateY(100%); */
     opacity: 0;
     pointer-events: none;
 }
