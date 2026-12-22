@@ -1822,6 +1822,7 @@ ul{
     position:          relative;
     top:                   30px;
     padding:               30px;
+    padding-bottom: calc(env(safe-area-inset-bottom));
     }
 
 .pager .pagination {
