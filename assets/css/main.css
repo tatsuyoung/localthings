@@ -2332,6 +2332,13 @@ color: #333;
   height: 24px;
   animation: IGCoreSpinnerSpin12 1.2s steps(12) infinite;
 }
+/* Mobile spinner */
+@media screen and (max-width: 767px) {
+  .spinner {
+    width: 20px;
+    height: 20px;
+  }
+}
 
 /* アニメーション定義 */
 @keyframes IGCoreSpinnerSpin12 {
